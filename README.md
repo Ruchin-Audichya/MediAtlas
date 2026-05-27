@@ -189,7 +189,7 @@ Guide: `docs/integration/medifast-guide.md`
 
 External API guide: `docs/external-api-guide.md`
 
-## Resume Impact
+## Impact
 
 This project demonstrates:
 
