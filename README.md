@@ -4,8 +4,6 @@ Real-Time Pharmacy Intelligence & Inventory Network
 
 MediAtlas is an infrastructure-grade pharmacy intelligence system. It simulates a realistic pharmacy ecosystem, tracks live medicine stock, forecasts demand, detects shortages, recommends substitutes, emits operational events, and exposes secure APIs that any external product can consume.
 
-It is designed as a resume-grade backend, ML, AI-infrastructure, and data engineering project. Recruiters can understand the product quickly; engineers can inspect real system design choices.
-
 ## Why It Exists
 
 Real pharmacy APIs are hard to access, but modern healthcare products still need inventory intelligence:
