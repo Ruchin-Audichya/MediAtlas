@@ -1,0 +1,2 @@
+"""Versioned inventory API."""
+

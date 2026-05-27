@@ -1,0 +1,2 @@
+"""Synthetic pharmacy generation engine."""
+

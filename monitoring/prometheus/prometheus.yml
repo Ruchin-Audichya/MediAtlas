@@ -1,0 +1,30 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: gateway-service
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["gateway-service:8000"]
+
+  - job_name: pharmacy-service
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["pharmacy-service:8000"]
+
+  - job_name: inventory-service
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["inventory-service:8000"]
+
+  - job_name: forecast-service
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["forecast-service:8000"]
+
+  - job_name: substitute-service
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["substitute-service:8000"]
+

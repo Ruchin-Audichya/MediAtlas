@@ -1,0 +1,254 @@
+services:
+  mongo:
+    image: mongo:7
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: mediatlas
+      POSTGRES_PASSWORD: mediatlas
+      POSTGRES_DB: mediatlas
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./pipelines/sql/001_warehouse_schema.sql:/docker-entrypoint-initdb.d/001_warehouse_schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mediatlas -d mediatlas"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  chromadb:
+    image: chromadb/chroma:0.5.5
+    ports:
+      - "8001:8000"
+    volumes:
+      - chroma_data:/chroma/chroma
+
+  gateway-service:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.backend
+      args:
+        SERVICE_PATH: backend/services/gateway-service
+    env_file: .env
+    environment:
+      MONGO_URI: mongodb://mongo:27017
+      POSTGRES_DSN: postgresql+asyncpg://mediatlas:mediatlas@postgres:5432/mediatlas
+      REDIS_URL: redis://redis:6379/0
+      CHROMA_HOST: chromadb
+      CHROMA_PORT: 8000
+    ports:
+      - "8000:8000"
+    depends_on:
+      mongo:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  pharmacy-service:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.backend
+      args:
+        SERVICE_PATH: backend/services/pharmacy-service
+    env_file: .env
+    environment:
+      MONGO_URI: mongodb://mongo:27017
+      REDIS_URL: redis://redis:6379/0
+    ports:
+      - "8002:8000"
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+  inventory-service:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.backend
+      args:
+        SERVICE_PATH: backend/services/inventory-service
+    env_file: .env
+    environment:
+      MONGO_URI: mongodb://mongo:27017
+      REDIS_URL: redis://redis:6379/0
+    ports:
+      - "8003:8000"
+    depends_on:
+      mongo:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  forecast-service:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.backend
+      args:
+        SERVICE_PATH: backend/services/forecast-service
+    env_file: .env
+    environment:
+      MONGO_URI: mongodb://mongo:27017
+    ports:
+      - "8004:8000"
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+  substitute-service:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.backend
+      args:
+        SERVICE_PATH: backend/services/substitute-service
+    env_file: .env
+    environment:
+      MONGO_URI: mongodb://mongo:27017
+    ports:
+      - "8005:8000"
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+  inventory-simulator:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.backend
+      args:
+        SERVICE_PATH: backend/services/inventory-service
+    env_file: .env
+    environment:
+      MONGO_URI: mongodb://mongo:27017
+      REDIS_URL: redis://redis:6379/0
+    command: ["python", "app/simulator/runner.py"]
+    depends_on:
+      mongo:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  event-consumer:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.backend
+      args:
+        SERVICE_PATH: backend/services/event-consumer
+    env_file: .env
+    environment:
+      MONGO_URI: mongodb://mongo:27017
+      REDIS_URL: redis://redis:6379/0
+    command: ["python", "app/main.py"]
+    depends_on:
+      mongo:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  prometheus:
+    image: prom/prometheus:v2.53.0
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+    volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9090:9090"
+
+  grafana:
+    image: grafana/grafana:11.1.0
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: mediatlas
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports:
+      - "3001:3000"
+    depends_on:
+      - prometheus
+
+  airflow-webserver:
+    image: apache/airflow:2.9.3-python3.12
+    command: webserver
+    environment:
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://mediatlas:mediatlas@postgres:5432/mediatlas
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__WEBSERVER__SECRET_KEY: mediatlas-local-secret
+      AIRFLOW_CONN_MEDIATLAS_POSTGRES: postgres://mediatlas:mediatlas@postgres:5432/mediatlas
+    volumes:
+      - ./pipelines/airflow/dags:/opt/airflow/dags:ro
+      - ./pipelines/sql:/opt/airflow/sql:ro
+      - ./pipelines/transformations:/opt/airflow/transformations:ro
+    ports:
+      - "8080:8080"
+    depends_on:
+      airflow-init:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
+
+  airflow-scheduler:
+    image: apache/airflow:2.9.3-python3.12
+    command: scheduler
+    environment:
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://mediatlas:mediatlas@postgres:5432/mediatlas
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__WEBSERVER__SECRET_KEY: mediatlas-local-secret
+      AIRFLOW_CONN_MEDIATLAS_POSTGRES: postgres://mediatlas:mediatlas@postgres:5432/mediatlas
+    volumes:
+      - ./pipelines/airflow/dags:/opt/airflow/dags:ro
+      - ./pipelines/sql:/opt/airflow/sql:ro
+      - ./pipelines/transformations:/opt/airflow/transformations:ro
+    depends_on:
+      airflow-init:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
+
+  airflow-init:
+    image: apache/airflow:2.9.3-python3.12
+    entrypoint: /bin/bash
+    command:
+      - -c
+      - airflow db migrate && airflow users create --username admin --password mediatlas --firstname MediAtlas --lastname Admin --role Admin --email admin@mediatlas.local || true
+    environment:
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://mediatlas:mediatlas@postgres:5432/mediatlas
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__WEBSERVER__SECRET_KEY: mediatlas-local-secret
+      AIRFLOW_CONN_MEDIATLAS_POSTGRES: postgres://mediatlas:mediatlas@postgres:5432/mediatlas
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  mongo_data:
+  postgres_data:
+  redis_data:
+  chroma_data:
+  grafana_data:

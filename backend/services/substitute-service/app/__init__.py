@@ -1,0 +1,2 @@
+"""Substitute intelligence service."""
+

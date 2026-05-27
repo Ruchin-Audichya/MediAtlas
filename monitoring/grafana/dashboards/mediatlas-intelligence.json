@@ -1,0 +1,136 @@
+{
+  "annotations": {
+    "list": []
+  },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "links": [],
+  "panels": [
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "Prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 0
+      },
+      "id": 1,
+      "targets": [
+        {
+          "expr": "sum by (cache_name, result) (rate(mediatlas_cache_events_total[5m]))",
+          "legendFormat": "{{cache_name}} {{result}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Cache hit/miss rate",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "Prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 0
+      },
+      "id": 2,
+      "targets": [
+        {
+          "expr": "sum by (city, medicine, update_type) (rate(mediatlas_inventory_updates_total[5m]))",
+          "legendFormat": "{{city}} {{medicine}} {{update_type}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Inventory update frequency",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "Prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 8
+      },
+      "id": 3,
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.50, sum by (le, model_name) (rate(mediatlas_forecast_mape_bucket[30m])))",
+          "legendFormat": "p50 {{model_name}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Forecast MAPE",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "Prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 8
+      },
+      "id": 4,
+      "targets": [
+        {
+          "expr": "sum by (service, event_type) (rate(mediatlas_failed_events_total[5m]))",
+          "legendFormat": "{{service}} {{event_type}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Failed events",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "Prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 8
+      },
+      "id": 5,
+      "targets": [
+        {
+          "expr": "sum by (role) (rate(mediatlas_active_user_requests_total[5m]))",
+          "legendFormat": "{{role}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Authenticated request rate",
+      "type": "timeseries"
+    }
+  ],
+  "refresh": "15s",
+  "schemaVersion": 39,
+  "tags": [
+    "mediatlas",
+    "intelligence"
+  ],
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "timezone": "browser",
+  "title": "MediAtlas Intelligence",
+  "uid": "mediatlas-intelligence",
+  "version": 1,
+  "weekStart": ""
+}

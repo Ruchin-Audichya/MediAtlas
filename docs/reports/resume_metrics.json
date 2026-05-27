@@ -1,0 +1,17 @@
+{
+  "generated_at": "2026-05-27T00:00:00+00:00",
+  "pharmacies": null,
+  "inventory_records": null,
+  "inventory_updates_processed": null,
+  "low_stock_alerts": null,
+  "restock_completed_events": null,
+  "disease_outbreaks": null,
+  "webhook_deliveries": null,
+  "restock_recovery_rate_percent": null,
+  "forecast_mape_percent": null,
+  "forecast_rmse": null,
+  "best_model": null,
+  "average_api_latency_ms": null,
+  "requests_per_second": null,
+  "error_rate_percent": null
+}
