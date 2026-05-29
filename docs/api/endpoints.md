@@ -48,6 +48,12 @@ Returns daily expected demand and shortage risk.
 
 Returns substitute medicines scored by availability, price, distance, and side-effect similarity.
 
+## Availability (composed)
+
+`GET /availability?q=Dolo&latitude=19.076&longitude=72.8777&city=Mumbai&radius_km=5`
+
+One-call composed intelligence for AI consumers. Resolves the medicine, then concurrently returns nearby inventory, substitutes, and a forecast plus a machine-readable `summary` (`available_nearby`, `best_pharmacy_name`, `nearest_distance_km`, `max_stock_nearby`, `shortage_risk`, `recommend_substitutes`). Each section carries its own status (`ok`/`empty`/`degraded`) and degrades independently. See `docs/medifast-integration-guide.md`.
+
 ## Medicine Search
 
 `GET /medicine/search?q=para`
@@ -57,6 +63,16 @@ Returns ranked catalog matches by medicine, alias, active ingredient, category, 
 `GET /medicine/resolve?q=Dol650`
 
 Returns the best canonical medicine match, confidence score, aliases, brands, and symptom mappings.
+
+## Drug Knowledge
+
+`GET /drug/info?q=Combiflam`
+
+Returns a reference monograph for the resolved medicine: active ingredient(s), brands, drug class, uses, side effects (with frequency), contraindications, warnings, dosage forms, prescription status, and the molecules it interacts with. Combination drugs are decomposed into their components and the facts merged. Reference data only — not medical advice.
+
+`GET /drug/interactions?medicines=Dolo650,Combiflam,Ecosprin 75`
+
+Returns a pairwise drug-drug interaction report across a comma-separated medicine list. Each medicine resolves to its active ingredient(s); interactions are checked at the molecule level, graded `minor`/`moderate`/`major`, and the highest severity is surfaced at the top. Reference data only.
 
 ## Stock Alerts
 

@@ -176,8 +176,14 @@ class MedicineRegistry:
             if normalized in symptom or symptom in normalized:
                 score = max(score, 0.92)
             if score >= 0.70:
-                for name in medicine_names:
-                    self._add_candidate(candidates, self.catalog_by_name[name], score * 0.95, "symptom")
+                for position, name in enumerate(medicine_names):
+                    # Curated symptom lists are ordered by clinical priority.
+                    # Preserve that order with a small positional decay so the
+                    # first-line medicine ranks above secondary options on ties.
+                    priority = self._priority_decay(position)
+                    self._add_candidate(
+                        candidates, self.catalog_by_name[name], score * 0.95 * priority, "symptom"
+                    )
 
         for category, synonyms in CATEGORY_SYNONYMS.items():
             score = max(self._score(normalized, normalize_text(term)) for term in synonyms)
@@ -201,7 +207,7 @@ class MedicineRegistry:
             self._to_result(profile, confidence, reason)
             for profile, confidence, reason in candidates.values()
         ]
-        results.sort(key=lambda item: (item.confidence, item.medicine_name), reverse=True)
+        results.sort(key=self._ranking_key, reverse=True)
         return results[:limit]
 
     def resolve_response(self, query: str, limit: int = 5) -> MedicineResolveResponse:
@@ -321,6 +327,26 @@ class MedicineRegistry:
         if left == right:
             return 1.0
         return SequenceMatcher(None, left, right).ratio()
+
+    def _priority_decay(self, position: int) -> float:
+        """Small multiplicative decay that keeps curated ordering on ties.
+
+        Position 0 keeps the full score; later positions decay gently so a
+        first-line medicine outranks secondary options without suppressing
+        genuinely strong lexical matches.
+        """
+        return max(0.90, 1.0 - position * 0.02)
+
+    def _ranking_key(self, item: MedicineSearchResult) -> tuple[float, float, str]:
+        """Deterministic ranking: confidence, then real-world demand, then name.
+
+        Demand weight is a far better clinical tiebreaker than alphabetical
+        order. It keeps common first-line medicines (Dolo650, Combiflam) above
+        niche options (topical gels) when symptom confidence ties.
+        """
+        profile = self.catalog_by_name.get(item.canonical_name)
+        demand_weight = profile.demand_weight if profile else 0.0
+        return (item.confidence, demand_weight, item.medicine_name)
 
 
 medicine_registry = MedicineRegistry()

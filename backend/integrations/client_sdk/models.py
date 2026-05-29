@@ -54,6 +54,17 @@ class SubstituteQuery(BaseModel):
     radius_km: float = 5.0
 
 
+class AvailabilityQuery(BaseModel):
+    q: str
+    latitude: float | None = None
+    longitude: float | None = None
+    radius_km: float = 5.0
+    city: str | None = None
+    include_forecast: bool = True
+    include_substitutes: bool = True
+    limit: int = 10
+
+
 JsonObject = dict[str, Any]
 
 

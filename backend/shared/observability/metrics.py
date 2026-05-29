@@ -45,6 +45,11 @@ ACTIVE_USERS = Counter(
     "Authenticated requests by role",
     ["role"],
 )
+TENANT_REQUESTS = Counter(
+    "mediatlas_tenant_requests_total",
+    "Authenticated requests by tenant and auth type",
+    ["tenant_id", "auth_type", "outcome"],
+)
 
 
 def instrument_fastapi(app: FastAPI, service_name: str) -> None:
@@ -55,6 +60,11 @@ def instrument_fastapi(app: FastAPI, service_name: str) -> None:
         path = request.url.path
         REQUEST_COUNT.labels(service_name, request.method, path, response.status_code).inc()
         REQUEST_LATENCY.labels(service_name, request.method, path).observe(perf_counter() - start)
+        tenant_id = getattr(request.state, "tenant_id", None)
+        if tenant_id:
+            outcome = "ok" if 200 <= response.status_code < 400 else "error"
+            auth_type = getattr(request.state, "auth_type", "api_key")
+            TENANT_REQUESTS.labels(tenant_id, auth_type, outcome).inc()
         return response
 
     @app.get("/metrics", include_in_schema=False)

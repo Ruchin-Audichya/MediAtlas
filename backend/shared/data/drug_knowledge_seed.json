@@ -1,0 +1,665 @@
+{
+  "schema_version": 1,
+  "source": "seed_reference",
+  "source_rank": 1,
+  "note": "Textbook-level pharmacology reference seed for common medicines. Replace or augment via the ingestion pipeline with an authoritative licensed source (RxNorm/openFDA/DrugBank/national formulary) for production clinical use. Reference data only; not medical advice.",
+  "combinations": {
+    "Ibuprofen Paracetamol": ["Ibuprofen", "Paracetamol"],
+    "Pantoprazole Domperidone": ["Pantoprazole", "Domperidone"],
+    "Magaldrate Simethicone": ["Magaldrate", "Simethicone"],
+    "Montelukast Levocetirizine": ["Montelukast", "Levocetirizine"],
+    "Amoxicillin Clavulanate": ["Amoxicillin", "Clavulanate"],
+    "Paracetamol Phenylephrine": ["Paracetamol", "Phenylephrine"],
+    "Paracetamol Phenylephrine Caffeine": ["Paracetamol", "Phenylephrine", "Caffeine"],
+    "Metformin Glimepiride": ["Metformin", "Glimepiride"],
+    "Telmisartan Amlodipine": ["Telmisartan", "Amlodipine"],
+    "Ambroxol Levosalbutamol": ["Ambroxol", "Levosalbutamol"]
+  },
+  "monographs": [
+    {
+      "ingredient": "Paracetamol",
+      "drug_class": "Analgesic / antipyretic",
+      "aliases": ["acetaminophen"],
+      "uses": ["fever", "mild to moderate pain", "headache"],
+      "mechanism": "Reduces fever and pain via central prostaglandin inhibition.",
+      "side_effects": [
+        {"effect": "nausea", "frequency": "uncommon"},
+        {"effect": "rash", "frequency": "rare"},
+        {"effect": "liver injury with overdose", "frequency": "rare"}
+      ],
+      "contraindications": ["severe liver impairment"],
+      "warnings": ["Do not exceed recommended daily dose", "Caution with alcohol use", "Caution in liver disease"],
+      "dosage_forms": ["tablet", "syrup", "suspension"],
+      "prescription_required": false,
+      "dosing_note": "Adult dosing is commonly limited by total daily paracetamol across all products."
+    },
+    {
+      "ingredient": "Ibuprofen",
+      "drug_class": "NSAID",
+      "aliases": [],
+      "uses": ["pain", "inflammation", "fever"],
+      "mechanism": "Non-selective COX inhibition reducing prostaglandins.",
+      "side_effects": [
+        {"effect": "acidity", "frequency": "common"},
+        {"effect": "nausea", "frequency": "common"},
+        {"effect": "gastric ulcer", "frequency": "uncommon"},
+        {"effect": "kidney impairment", "frequency": "rare"}
+      ],
+      "contraindications": ["active peptic ulcer", "severe kidney disease", "third trimester pregnancy"],
+      "warnings": ["Take with food", "Caution in heart, kidney, or GI disease", "Avoid combining with other NSAIDs"],
+      "dosage_forms": ["tablet", "suspension"],
+      "prescription_required": false
+    },
+    {
+      "ingredient": "Aspirin",
+      "drug_class": "NSAID / antiplatelet",
+      "aliases": ["acetylsalicylic acid"],
+      "uses": ["antiplatelet (cardioprotection)", "pain", "fever"],
+      "mechanism": "Irreversible COX inhibition; low-dose inhibits platelet aggregation.",
+      "side_effects": [
+        {"effect": "acidity", "frequency": "common"},
+        {"effect": "GI bleeding", "frequency": "uncommon"},
+        {"effect": "tinnitus", "frequency": "rare"}
+      ],
+      "contraindications": ["active bleeding", "children with viral illness (Reye syndrome risk)", "peptic ulcer"],
+      "warnings": ["Increased bleeding risk", "Caution with other NSAIDs and anticoagulants"],
+      "dosage_forms": ["tablet"],
+      "prescription_required": false
+    },
+    {
+      "ingredient": "Diclofenac",
+      "drug_class": "NSAID",
+      "aliases": [],
+      "uses": ["musculoskeletal pain", "inflammation", "sprain"],
+      "mechanism": "COX inhibition; available topical and oral.",
+      "side_effects": [
+        {"effect": "skin_irritation", "frequency": "common"},
+        {"effect": "acidity", "frequency": "common"},
+        {"effect": "GI bleeding", "frequency": "uncommon"}
+      ],
+      "contraindications": ["active peptic ulcer", "severe cardiovascular disease"],
+      "warnings": ["Avoid combining with other NSAIDs", "Caution in cardiac and renal disease"],
+      "dosage_forms": ["gel", "tablet"],
+      "prescription_required": false
+    },
+    {
+      "ingredient": "Azithromycin",
+      "drug_class": "Macrolide antibiotic",
+      "aliases": [],
+      "uses": ["bacterial respiratory infection", "skin infection"],
+      "mechanism": "Inhibits bacterial protein synthesis (50S ribosome).",
+      "side_effects": [
+        {"effect": "diarrhea", "frequency": "common"},
+        {"effect": "nausea", "frequency": "common"},
+        {"effect": "QT prolongation", "frequency": "rare"}
+      ],
+      "contraindications": ["macrolide allergy", "history of cholestatic jaundice"],
+      "warnings": ["Complete the full antibiotic course", "Caution with other QT-prolonging drugs"],
+      "dosage_forms": ["tablet", "suspension"],
+      "prescription_required": true
+    },
+    {
+      "ingredient": "Amoxicillin",
+      "drug_class": "Penicillin antibiotic",
+      "aliases": [],
+      "uses": ["bacterial infection"],
+      "mechanism": "Inhibits bacterial cell wall synthesis.",
+      "side_effects": [
+        {"effect": "diarrhea", "frequency": "common"},
+        {"effect": "rash", "frequency": "uncommon"}
+      ],
+      "contraindications": ["penicillin allergy"],
+      "warnings": ["Complete the full antibiotic course"],
+      "dosage_forms": ["tablet", "capsule", "suspension"],
+      "prescription_required": true
+    },
+    {
+      "ingredient": "Clavulanate",
+      "drug_class": "Beta-lactamase inhibitor",
+      "aliases": ["clavulanic acid"],
+      "uses": ["extends amoxicillin against resistant bacteria"],
+      "mechanism": "Inhibits beta-lactamase enzymes.",
+      "side_effects": [
+        {"effect": "diarrhea", "frequency": "common"},
+        {"effect": "nausea", "frequency": "common"}
+      ],
+      "contraindications": ["penicillin allergy", "history of clavulanate-associated jaundice"],
+      "warnings": ["Take with food to reduce GI upset"],
+      "dosage_forms": ["tablet"],
+      "prescription_required": true
+    },
+    {
+      "ingredient": "Cetirizine",
+      "drug_class": "Second-generation antihistamine",
+      "aliases": [],
+      "uses": ["allergy", "allergic rhinitis", "urticaria"],
+      "mechanism": "Selective H1 receptor antagonist.",
+      "side_effects": [
+        {"effect": "drowsiness", "frequency": "uncommon"},
+        {"effect": "dry_mouth", "frequency": "uncommon"}
+      ],
+      "contraindications": ["severe kidney disease (dose adjust)"],
+      "warnings": ["May cause mild drowsiness", "Additive sedation with other CNS depressants"],
+      "dosage_forms": ["tablet", "syrup"],
+      "prescription_required": false
+    },
+    {
+      "ingredient": "Levocetirizine",
+      "drug_class": "Second-generation antihistamine",
+      "aliases": [],
+      "uses": ["allergy", "allergic rhinitis"],
+      "mechanism": "Active enantiomer of cetirizine; H1 antagonist.",
+      "side_effects": [
+        {"effect": "drowsiness", "frequency": "uncommon"},
+        {"effect": "dry_mouth", "frequency": "uncommon"}
+      ],
+      "contraindications": ["severe kidney disease (dose adjust)"],
+      "warnings": ["May cause mild drowsiness", "Additive sedation with other CNS depressants"],
+      "dosage_forms": ["tablet", "syrup"],
+      "prescription_required": false
+    },
+    {
+      "ingredient": "Fexofenadine",
+      "drug_class": "Second-generation antihistamine",
+      "aliases": [],
+      "uses": ["allergy", "allergic rhinitis", "urticaria"],
+      "mechanism": "Non-sedating H1 antagonist.",
+      "side_effects": [
+        {"effect": "headache", "frequency": "uncommon"}
+      ],
+      "contraindications": [],
+      "warnings": ["Avoid taking with fruit juice (reduces absorption)"],
+      "dosage_forms": ["tablet"],
+      "prescription_required": false
+    },
+    {
+      "ingredient": "Diphenhydramine",
+      "drug_class": "First-generation antihistamine",
+      "aliases": [],
+      "uses": ["cough", "allergy", "sleep aid"],
+      "mechanism": "Sedating H1 antagonist with anticholinergic effects.",
+      "side_effects": [
+        {"effect": "drowsiness", "frequency": "common"},
+        {"effect": "dry_mouth", "frequency": "common"}
+      ],
+      "contraindications": ["narrow-angle glaucoma", "prostatic hypertrophy with retention"],
+      "warnings": ["Strong sedation — avoid driving", "Additive sedation with alcohol and CNS depressants", "Caution in elderly"],
+      "dosage_forms": ["syrup", "tablet"],
+      "prescription_required": false
+    },
+    {
+      "ingredient": "Dextromethorphan",
+      "drug_class": "Antitussive",
+      "aliases": [],
+      "uses": ["dry cough suppression"],
+      "mechanism": "Central cough reflex suppression.",
+      "side_effects": [
+        {"effect": "drowsiness", "frequency": "uncommon"},
+        {"effect": "dizziness", "frequency": "uncommon"}
+      ],
+      "contraindications": ["use with MAO inhibitors"],
+      "warnings": ["Avoid with MAO inhibitors (serotonin risk)", "Additive sedation with CNS depressants"],
+      "dosage_forms": ["syrup"],
+      "prescription_required": false
+    },
+    {
+      "ingredient": "Phenylephrine",
+      "drug_class": "Decongestant (sympathomimetic)",
+      "aliases": [],
+      "uses": ["nasal congestion", "cold symptoms"],
+      "mechanism": "Alpha-adrenergic vasoconstriction reduces nasal swelling.",
+      "side_effects": [
+        {"effect": "increased blood pressure", "frequency": "uncommon"},
+        {"effect": "palpitations", "frequency": "uncommon"},
+        {"effect": "insomnia", "frequency": "uncommon"}
+      ],
+      "contraindications": ["severe hypertension", "use with MAO inhibitors"],
+      "warnings": ["Caution in hypertension, heart disease, and hyperthyroidism", "Avoid with MAO inhibitors"],
+      "dosage_forms": ["tablet", "syrup"],
+      "prescription_required": false
+    },
+    {
+      "ingredient": "Caffeine",
+      "drug_class": "CNS stimulant (analgesic adjuvant)",
+      "aliases": [],
+      "uses": ["analgesic enhancement", "alertness"],
+      "mechanism": "Adenosine receptor antagonism; mild vasoconstriction.",
+      "side_effects": [
+        {"effect": "insomnia", "frequency": "common"},
+        {"effect": "palpitations", "frequency": "uncommon"},
+        {"effect": "anxiety", "frequency": "uncommon"}
+      ],
+      "contraindications": [],
+      "warnings": ["May worsen anxiety, palpitations, or insomnia"],
+      "dosage_forms": ["tablet"],
+      "prescription_required": false
+    },
+    {
+      "ingredient": "Montelukast",
+      "drug_class": "Leukotriene receptor antagonist",
+      "aliases": [],
+      "uses": ["allergic rhinitis", "asthma prophylaxis"],
+      "mechanism": "Blocks leukotriene receptors to reduce airway inflammation.",
+      "side_effects": [
+        {"effect": "headache", "frequency": "uncommon"},
+        {"effect": "mood changes", "frequency": "rare"}
+      ],
+      "contraindications": [],
+      "warnings": ["Report neuropsychiatric symptoms (mood, sleep, behavior changes)"],
+      "dosage_forms": ["tablet", "chewable tablet"],
+      "prescription_required": true
+    },
+    {
+      "ingredient": "Pantoprazole",
+      "drug_class": "Proton pump inhibitor",
+      "aliases": [],
+      "uses": ["acidity", "GERD", "peptic ulcer"],
+      "mechanism": "Irreversibly inhibits gastric proton pump, reducing acid.",
+      "side_effects": [
+        {"effect": "headache", "frequency": "uncommon"},
+        {"effect": "diarrhea", "frequency": "uncommon"},
+        {"effect": "low magnesium with long-term use", "frequency": "rare"}
+      ],
+      "contraindications": [],
+      "warnings": ["Long-term use may affect magnesium, B12, and bone density", "Take before meals"],
+      "dosage_forms": ["tablet", "injection"],
+      "prescription_required": false
+    },
+    {
+      "ingredient": "Omeprazole",
+      "drug_class": "Proton pump inhibitor",
+      "aliases": [],
+      "uses": ["acidity", "GERD", "peptic ulcer"],
+      "mechanism": "Irreversibly inhibits gastric proton pump, reducing acid.",
+      "side_effects": [
+        {"effect": "headache", "frequency": "uncommon"},
+        {"effect": "diarrhea", "frequency": "uncommon"}
+      ],
+      "contraindications": [],
+      "warnings": ["May reduce activation of clopidogrel", "Take before meals"],
+      "dosage_forms": ["capsule", "tablet"],
+      "prescription_required": false
+    },
+    {
+      "ingredient": "Domperidone",
+      "drug_class": "Prokinetic / antiemetic",
+      "aliases": [],
+      "uses": ["nausea", "bloating", "delayed gastric emptying"],
+      "mechanism": "Peripheral dopamine D2 antagonism increases gut motility.",
+      "side_effects": [
+        {"effect": "dry_mouth", "frequency": "uncommon"},
+        {"effect": "QT prolongation", "frequency": "rare"}
+      ],
+      "contraindications": ["significant QT prolongation", "GI obstruction or bleeding"],
+      "warnings": ["Caution with other QT-prolonging drugs"],
+      "dosage_forms": ["tablet"],
+      "prescription_required": true
+    },
+    {
+      "ingredient": "Magaldrate",
+      "drug_class": "Antacid",
+      "aliases": [],
+      "uses": ["acidity", "heartburn"],
+      "mechanism": "Neutralizes gastric acid.",
+      "side_effects": [
+        {"effect": "constipation", "frequency": "uncommon"},
+        {"effect": "diarrhea", "frequency": "uncommon"}
+      ],
+      "contraindications": ["severe kidney disease"],
+      "warnings": ["May reduce absorption of other drugs — separate dosing by 2 hours"],
+      "dosage_forms": ["suspension", "tablet"],
+      "prescription_required": false
+    },
+    {
+      "ingredient": "Simethicone",
+      "drug_class": "Antiflatulent",
+      "aliases": [],
+      "uses": ["bloating", "gas"],
+      "mechanism": "Reduces surface tension of gas bubbles in the gut.",
+      "side_effects": [],
+      "contraindications": [],
+      "warnings": ["Generally well tolerated"],
+      "dosage_forms": ["suspension", "tablet"],
+      "prescription_required": false
+    },
+    {
+      "ingredient": "Ranitidine",
+      "drug_class": "H2 receptor antagonist",
+      "aliases": [],
+      "uses": ["acidity", "GERD"],
+      "mechanism": "Blocks histamine H2 receptors to reduce gastric acid.",
+      "side_effects": [
+        {"effect": "headache", "frequency": "uncommon"},
+        {"effect": "constipation", "frequency": "uncommon"}
+      ],
+      "contraindications": [],
+      "warnings": ["Some regulators have restricted ranitidine over NDMA impurity concerns — verify local status"],
+      "dosage_forms": ["tablet", "syrup"],
+      "prescription_required": false
+    },
+    {
+      "ingredient": "Metformin",
+      "drug_class": "Biguanide antidiabetic",
+      "aliases": [],
+      "uses": ["type 2 diabetes"],
+      "mechanism": "Reduces hepatic glucose production and improves insulin sensitivity.",
+      "side_effects": [
+        {"effect": "nausea", "frequency": "common"},
+        {"effect": "diarrhea", "frequency": "common"},
+        {"effect": "lactic acidosis", "frequency": "rare"}
+      ],
+      "contraindications": ["severe kidney impairment", "metabolic acidosis"],
+      "warnings": ["Hold around iodinated contrast imaging", "Caution with alcohol", "Monitor kidney function"],
+      "dosage_forms": ["tablet"],
+      "prescription_required": true
+    },
+    {
+      "ingredient": "Glimepiride",
+      "drug_class": "Sulfonylurea antidiabetic",
+      "aliases": [],
+      "uses": ["type 2 diabetes"],
+      "mechanism": "Stimulates pancreatic insulin secretion.",
+      "side_effects": [
+        {"effect": "hypoglycemia", "frequency": "common"},
+        {"effect": "weight gain", "frequency": "uncommon"}
+      ],
+      "contraindications": ["type 1 diabetes", "diabetic ketoacidosis"],
+      "warnings": ["Risk of low blood sugar — take with meals", "Additive hypoglycemia with other glucose-lowering drugs"],
+      "dosage_forms": ["tablet"],
+      "prescription_required": true
+    },
+    {
+      "ingredient": "Telmisartan",
+      "drug_class": "Angiotensin receptor blocker",
+      "aliases": [],
+      "uses": ["hypertension", "cardiovascular protection"],
+      "mechanism": "Blocks angiotensin II AT1 receptors.",
+      "side_effects": [
+        {"effect": "dizziness", "frequency": "uncommon"},
+        {"effect": "high potassium", "frequency": "rare"}
+      ],
+      "contraindications": ["pregnancy", "bilateral renal artery stenosis"],
+      "warnings": ["Avoid in pregnancy", "Monitor potassium and kidney function", "Caution with NSAIDs and potassium supplements"],
+      "dosage_forms": ["tablet"],
+      "prescription_required": true
+    },
+    {
+      "ingredient": "Amlodipine",
+      "drug_class": "Calcium channel blocker",
+      "aliases": [],
+      "uses": ["hypertension", "angina"],
+      "mechanism": "Relaxes vascular smooth muscle via calcium channel blockade.",
+      "side_effects": [
+        {"effect": "swelling", "frequency": "common"},
+        {"effect": "dizziness", "frequency": "uncommon"},
+        {"effect": "flushing", "frequency": "uncommon"}
+      ],
+      "contraindications": ["severe aortic stenosis"],
+      "warnings": ["Ankle swelling is common and dose-related"],
+      "dosage_forms": ["tablet"],
+      "prescription_required": true
+    },
+    {
+      "ingredient": "Atorvastatin",
+      "drug_class": "Statin (lipid-lowering)",
+      "aliases": [],
+      "uses": ["high cholesterol", "cardiovascular risk reduction"],
+      "mechanism": "Inhibits HMG-CoA reductase, lowering LDL cholesterol.",
+      "side_effects": [
+        {"effect": "muscle_pain", "frequency": "common"},
+        {"effect": "raised liver enzymes", "frequency": "uncommon"},
+        {"effect": "rhabdomyolysis", "frequency": "rare"}
+      ],
+      "contraindications": ["active liver disease", "pregnancy"],
+      "warnings": ["Report unexplained muscle pain", "Avoid grapefruit juice in large amounts", "Avoid in pregnancy"],
+      "dosage_forms": ["tablet"],
+      "prescription_required": true
+    },
+    {
+      "ingredient": "Levothyroxine",
+      "drug_class": "Thyroid hormone",
+      "aliases": ["thyroxine"],
+      "uses": ["hypothyroidism"],
+      "mechanism": "Replaces thyroid hormone (T4).",
+      "side_effects": [
+        {"effect": "palpitations if over-dosed", "frequency": "uncommon"},
+        {"effect": "weight changes", "frequency": "uncommon"}
+      ],
+      "contraindications": ["untreated thyrotoxicosis", "untreated adrenal insufficiency"],
+      "warnings": ["Take on an empty stomach", "Separate from calcium, iron, and antacids by 4 hours"],
+      "dosage_forms": ["tablet"],
+      "prescription_required": true
+    },
+    {
+      "ingredient": "Ambroxol",
+      "drug_class": "Mucolytic",
+      "aliases": [],
+      "uses": ["productive cough", "mucus clearance"],
+      "mechanism": "Thins and loosens respiratory mucus.",
+      "side_effects": [
+        {"effect": "nausea", "frequency": "uncommon"}
+      ],
+      "contraindications": [],
+      "warnings": ["Generally well tolerated"],
+      "dosage_forms": ["syrup", "tablet"],
+      "prescription_required": false
+    },
+    {
+      "ingredient": "Levosalbutamol",
+      "drug_class": "Beta-2 agonist bronchodilator",
+      "aliases": ["levalbuterol"],
+      "uses": ["bronchospasm", "wheezing"],
+      "mechanism": "Relaxes airway smooth muscle via beta-2 stimulation.",
+      "side_effects": [
+        {"effect": "tremor", "frequency": "common"},
+        {"effect": "palpitations", "frequency": "uncommon"}
+      ],
+      "contraindications": [],
+      "warnings": ["May cause tremor or fast heartbeat", "Caution in heart disease"],
+      "dosage_forms": ["syrup", "inhaler"],
+      "prescription_required": true
+    },
+    {
+      "ingredient": "Oral Rehydration Salts",
+      "drug_class": "Electrolyte replacement",
+      "aliases": ["ors"],
+      "uses": ["dehydration", "diarrhea fluid loss"],
+      "mechanism": "Replaces water and electrolytes via sodium-glucose co-transport.",
+      "side_effects": [
+        {"effect": "vomiting if taken too fast", "frequency": "uncommon"}
+      ],
+      "contraindications": ["intestinal obstruction"],
+      "warnings": ["Prepare with correct water volume", "Caution in kidney disease"],
+      "dosage_forms": ["powder sachet"],
+      "prescription_required": false
+    },
+    {
+      "ingredient": "Ascorbic Acid",
+      "drug_class": "Vitamin C supplement",
+      "aliases": ["vitamin c"],
+      "uses": ["vitamin C supplementation", "immunity support"],
+      "mechanism": "Essential vitamin and antioxidant cofactor.",
+      "side_effects": [
+        {"effect": "acidity at high doses", "frequency": "uncommon"}
+      ],
+      "contraindications": [],
+      "warnings": ["Very high doses may cause GI upset or kidney stones"],
+      "dosage_forms": ["tablet", "effervescent tablet"],
+      "prescription_required": false
+    },
+    {
+      "ingredient": "Calcium Vitamin D3",
+      "drug_class": "Mineral / vitamin supplement",
+      "aliases": [],
+      "uses": ["calcium supplementation", "bone health"],
+      "mechanism": "Provides calcium with vitamin D for absorption.",
+      "side_effects": [
+        {"effect": "constipation", "frequency": "uncommon"}
+      ],
+      "contraindications": ["high blood calcium"],
+      "warnings": ["Separate from levothyroxine and some antibiotics by several hours"],
+      "dosage_forms": ["tablet"],
+      "prescription_required": false
+    },
+    {
+      "ingredient": "Multivitamin Zinc",
+      "drug_class": "Supplement",
+      "aliases": [],
+      "uses": ["nutritional supplementation"],
+      "mechanism": "Provides vitamins and zinc.",
+      "side_effects": [
+        {"effect": "nausea on empty stomach", "frequency": "uncommon"}
+      ],
+      "contraindications": [],
+      "warnings": ["Take with food to reduce nausea"],
+      "dosage_forms": ["tablet", "syrup"],
+      "prescription_required": false
+    },
+    {
+      "ingredient": "Vitamin B Complex",
+      "drug_class": "Supplement",
+      "aliases": ["b complex"],
+      "uses": ["B-vitamin supplementation"],
+      "mechanism": "Provides B-group vitamins as enzyme cofactors.",
+      "side_effects": [],
+      "contraindications": [],
+      "warnings": ["Generally well tolerated"],
+      "dosage_forms": ["capsule", "tablet"],
+      "prescription_required": false
+    },
+    {
+      "ingredient": "Lozenges",
+      "drug_class": "Throat lozenge",
+      "aliases": [],
+      "uses": ["sore throat relief"],
+      "mechanism": "Local soothing and mild antiseptic action.",
+      "side_effects": [],
+      "contraindications": [],
+      "warnings": ["Symptomatic relief only"],
+      "dosage_forms": ["lozenge"],
+      "prescription_required": false
+    }
+  ],
+  "interactions": [
+    {
+      "a": "Ibuprofen",
+      "b": "Aspirin",
+      "severity": "moderate",
+      "mechanism": "Ibuprofen can block aspirin's antiplatelet effect and additive GI/bleeding risk.",
+      "recommendation": "Avoid routine combination; separate dosing and seek guidance."
+    },
+    {
+      "a": "Ibuprofen",
+      "b": "Diclofenac",
+      "severity": "moderate",
+      "mechanism": "Two NSAIDs together increase GI bleeding and kidney risk.",
+      "recommendation": "Do not combine NSAIDs."
+    },
+    {
+      "a": "Ibuprofen",
+      "b": "Telmisartan",
+      "severity": "moderate",
+      "mechanism": "NSAIDs reduce antihypertensive effect and may impair kidney function.",
+      "recommendation": "Use with caution; monitor blood pressure and kidney function."
+    },
+    {
+      "a": "Aspirin",
+      "b": "Diclofenac",
+      "severity": "moderate",
+      "mechanism": "Additive GI bleeding risk from combined NSAID exposure.",
+      "recommendation": "Avoid combining; consider gastroprotection if unavoidable."
+    },
+    {
+      "a": "Aspirin",
+      "b": "Atorvastatin",
+      "severity": "minor",
+      "mechanism": "Commonly co-prescribed for cardiovascular protection; minimal interaction.",
+      "recommendation": "Generally safe together under medical guidance."
+    },
+    {
+      "a": "Omeprazole",
+      "b": "Atorvastatin",
+      "severity": "minor",
+      "mechanism": "Possible minor increase in statin exposure.",
+      "recommendation": "No routine action; monitor for muscle symptoms."
+    },
+    {
+      "a": "Azithromycin",
+      "b": "Domperidone",
+      "severity": "major",
+      "mechanism": "Both prolong the QT interval; additive risk of arrhythmia.",
+      "recommendation": "Avoid combination; choose an alternative."
+    },
+    {
+      "a": "Azithromycin",
+      "b": "Atorvastatin",
+      "severity": "minor",
+      "mechanism": "Minor risk of increased statin levels with macrolides.",
+      "recommendation": "Monitor for muscle pain; usually acceptable short term."
+    },
+    {
+      "a": "Metformin",
+      "b": "Glimepiride",
+      "severity": "moderate",
+      "mechanism": "Additive glucose lowering; combination raises hypoglycemia risk.",
+      "recommendation": "Intentional combination in diabetes; monitor blood sugar."
+    },
+    {
+      "a": "Glimepiride",
+      "b": "Aspirin",
+      "severity": "moderate",
+      "mechanism": "Salicylates can enhance the blood-sugar-lowering effect.",
+      "recommendation": "Monitor for hypoglycemia."
+    },
+    {
+      "a": "Telmisartan",
+      "b": "Amlodipine",
+      "severity": "minor",
+      "mechanism": "Commonly combined antihypertensives with complementary action.",
+      "recommendation": "Intentional combination; monitor blood pressure."
+    },
+    {
+      "a": "Telmisartan",
+      "b": "Diclofenac",
+      "severity": "moderate",
+      "mechanism": "NSAID reduces antihypertensive effect and may impair kidney function.",
+      "recommendation": "Use with caution; monitor blood pressure and renal function."
+    },
+    {
+      "a": "Levothyroxine",
+      "b": "Calcium Vitamin D3",
+      "severity": "moderate",
+      "mechanism": "Calcium reduces levothyroxine absorption.",
+      "recommendation": "Separate dosing by at least 4 hours."
+    },
+    {
+      "a": "Diphenhydramine",
+      "b": "Dextromethorphan",
+      "severity": "moderate",
+      "mechanism": "Additive CNS sedation.",
+      "recommendation": "Avoid combining or use caution; avoid driving."
+    },
+    {
+      "a": "Diphenhydramine",
+      "b": "Cetirizine",
+      "severity": "moderate",
+      "mechanism": "Two antihistamines increase sedation and anticholinergic load.",
+      "recommendation": "Avoid combining antihistamines."
+    },
+    {
+      "a": "Phenylephrine",
+      "b": "Telmisartan",
+      "severity": "moderate",
+      "mechanism": "Decongestant can raise blood pressure, opposing antihypertensive.",
+      "recommendation": "Caution in hypertension; monitor blood pressure."
+    },
+    {
+      "a": "Phenylephrine",
+      "b": "Amlodipine",
+      "severity": "moderate",
+      "mechanism": "Decongestant vasoconstriction can oppose blood-pressure control.",
+      "recommendation": "Caution in hypertension; monitor blood pressure."
+    }
+  ]
+}
+

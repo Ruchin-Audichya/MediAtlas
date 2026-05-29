@@ -1,11 +1,8 @@
-import sys
-from pathlib import Path
+from tests.conftest import load_service_module
 
-SERVICE_ROOT = Path(__file__).resolve().parents[2] / "backend" / "services" / "pharmacy-service"
-if str(SERVICE_ROOT) not in sys.path:
-    sys.path.append(str(SERVICE_ROOT))
-
-from app.generators.pharmacy_generator import PharmacyGenerator
+PharmacyGenerator = load_service_module(
+    "pharmacy-service", "app.generators.pharmacy_generator"
+).PharmacyGenerator
 
 
 def test_generator_creates_stable_ids_and_valid_ranges() -> None:

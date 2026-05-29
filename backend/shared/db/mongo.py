@@ -47,6 +47,18 @@ class MongoManager:
         )
         await db.stock_alerts.create_index([("created_at", ASCENDING)], name="alerts_created_idx")
         await db.users.create_index([("email", ASCENDING)], unique=True, name="users_email_uidx")
+        await db.tenants.create_index([("name", ASCENDING)], unique=True, name="tenants_name_uidx")
+        await db.api_keys.create_index(
+            [("fingerprint_hex", ASCENDING)],
+            unique=True,
+            name="api_keys_fingerprint_uidx",
+        )
+        await db.api_keys.create_index([("tenant_id", ASCENDING)], name="api_keys_tenant_idx")
+        await db.api_keys.create_index([("active", ASCENDING)], name="api_keys_active_idx")
+        await db.tenant_usage.create_index(
+            [("tenant_id", ASCENDING), ("window_start", ASCENDING)],
+            name="tenant_usage_window_idx",
+        )
         await db.webhooks.create_index([("active", ASCENDING)], name="webhooks_active_idx")
         await db.webhooks.create_index([("events", ASCENDING)], name="webhooks_events_idx")
         await db.webhook_deliveries.create_index(
@@ -64,6 +76,17 @@ class MongoManager:
         await db.restock_orders.create_index(
             [("inventory_key", ASCENDING), ("status", ASCENDING)],
             name="restock_inventory_status_idx",
+        )
+        await db.drug_brands.create_index(
+            [("canonical_name", ASCENDING)],
+            unique=True,
+            name="drug_brands_canonical_uidx",
+        )
+        await db.drug_brands.create_index(
+            [("ingredient_keys", ASCENDING)], name="drug_brands_ingredient_idx"
+        )
+        await db.drug_brands.create_index(
+            [("manufacturer", ASCENDING)], name="drug_brands_manufacturer_idx"
         )
 
 

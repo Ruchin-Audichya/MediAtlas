@@ -11,6 +11,7 @@ import httpx
 from integrations.client_sdk.circuit_breaker import CircuitBreaker
 from integrations.client_sdk.exceptions import MediAtlasCircuitOpen
 from integrations.client_sdk.models import (
+    AvailabilityQuery,
     ClientConfig,
     ForecastQuery,
     InventoryQuery,
@@ -134,6 +135,38 @@ class MediAtlasClient:
         query = ForecastQuery(medicine=medicine, city=city, horizon_days=horizon_days)
         return self._get("/api/v1/forecast", query.model_dump())
 
+    def get_availability(
+        self,
+        q: str,
+        latitude: float | None = None,
+        longitude: float | None = None,
+        radius_km: float = 5.0,
+        city: str | None = None,
+        include_forecast: bool = True,
+        include_substitutes: bool = True,
+        limit: int = 10,
+    ) -> JsonObject:
+        """One-call composed availability intelligence.
+
+        Resolves the medicine and returns nearby inventory, substitutes, a
+        forecast, and a machine-readable ``summary`` in a single request. This
+        is the recommended entry point for conversational AI systems that want
+        the full "is it available near me" picture without orchestrating four
+        separate calls. Each section degrades independently server-side; on a
+        full transport failure the SDK returns the standard fallback envelope.
+        """
+        query = AvailabilityQuery(
+            q=q,
+            latitude=latitude,
+            longitude=longitude,
+            radius_km=radius_km,
+            city=city,
+            include_forecast=include_forecast,
+            include_substitutes=include_substitutes,
+            limit=limit,
+        )
+        return self._get("/api/v1/availability", query.model_dump(exclude_none=True))
+
     def get_stock_alerts(self, page: int = 1, page_size: int = 50) -> JsonObject | list[JsonObject]:
         return self._get("/api/v1/stock-alerts", {"page": page, "page_size": page_size})
 
@@ -142,6 +175,138 @@ class MediAtlasClient:
 
     def resolve_medicine(self, query: str) -> JsonObject:
         return self._get("/api/v1/medicine/resolve", {"q": query})
+
+    def search_brands(self, query: str, limit: int = 10) -> JsonObject:
+        """Search the ingested Indian brand catalog by free-text name.
+
+        Returns matching ``BrandRecord`` entries (manufacturer, pack, MRP,
+        parsed composition) plus the union of ingredient keys across the
+        matches.
+        """
+        return self._get("/api/v1/medicine/brands", {"q": query, "limit": limit})
+
+    def brands_by_ingredient(self, ingredient: str, limit: int = 25) -> JsonObject:
+        """All ingested brands containing a given active ingredient."""
+        return self._get(
+            "/api/v1/medicine/brands/by-ingredient",
+            {"ingredient": ingredient, "limit": limit},
+        )
+
+    def get_drug_info(self, q: str) -> JsonObject:
+        """Reference drug monograph: uses, side effects, contraindications, warnings.
+
+        Accepts a brand, alias, typo, or active ingredient. Combination drugs are
+        decomposed into their component molecules and the facts merged. Returns
+        reference data only; the caller owns patient-specific safety reasoning.
+        """
+        return self._get("/api/v1/drug/info", {"q": q})
+
+    def check_interactions(self, medicines: list[str]) -> JsonObject:
+        """Pairwise drug-drug interaction report across a list of medicines.
+
+        Interactions are evaluated at the active-ingredient level and graded
+        minor/moderate/major, with the highest severity surfaced at the top.
+        """
+        return self._get("/api/v1/drug/interactions", {"medicines": ",".join(medicines)})
+
+    def get_drug_safety(self, q: str) -> JsonObject:
+        """Patient-safety projection for a medicine.
+
+        Returns common vs serious side effects plus categorized food, alcohol,
+        pregnancy, breastfeeding, elderly, pediatric, and driving warnings, with
+        conservative safety levels. Reference data only.
+        """
+        return self._get("/api/v1/drug/safety", {"q": q})
+
+    def get_drug_combination(self, q: str) -> JsonObject:
+        """Per-component contribution view of a combination drug.
+
+        For a multi-ingredient brand (e.g., Combiflam, Montek LC), returns
+        what each ingredient contributes plus interaction propagation.
+        """
+        return self._get("/api/v1/drug/combination", {"q": q})
+
+    def get_drug_facts(self, q: str, max_facts: int = 12) -> JsonObject:
+        """LLM-ready fact sheet: short, prompt-droppable statements with sources."""
+        return self._get("/api/v1/drug/facts", {"q": q, "max_facts": max_facts})
+
+    def get_drug_graph(self, q: str, depth: int = 1) -> JsonObject:
+        """Bounded knowledge-graph subgraph centered on a medicine query."""
+        return self._get("/api/v1/drug/graph", {"q": q, "depth": depth})
+
+    def get_pharmacy_ranking(
+        self,
+        medicine: str,
+        latitude: float | None = None,
+        longitude: float | None = None,
+        radius_km: float = 5.0,
+        limit: int = 10,
+    ) -> JsonObject:
+        """Explainable pharmacy ranking with per-factor score breakdown."""
+        params: dict[str, Any] = {"medicine": medicine, "radius_km": radius_km, "limit": limit}
+        if latitude is not None:
+            params["latitude"] = latitude
+        if longitude is not None:
+            params["longitude"] = longitude
+        return self._get("/api/v1/pharmacy/ranking", params)
+
+    def get_user_view(
+        self,
+        q: str,
+        latitude: float | None = None,
+        longitude: float | None = None,
+        radius_km: float = 5.0,
+        city: str | None = None,
+        also_taking: list[str] | None = None,
+        limit: int = 10,
+    ) -> JsonObject:
+        """Compact, render-ready, end-user-centric view of the world-model packet."""
+        params: dict[str, Any] = {"q": q, "radius_km": radius_km, "limit": limit}
+        if latitude is not None:
+            params["latitude"] = latitude
+        if longitude is not None:
+            params["longitude"] = longitude
+        if city:
+            params["city"] = city
+        if also_taking:
+            params["also_taking"] = ",".join(also_taking)
+        return self._get("/api/v1/ai/context/user-view", params)
+
+    def get_ai_context(
+        self,
+        q: str,
+        latitude: float | None = None,
+        longitude: float | None = None,
+        radius_km: float = 5.0,
+        city: str | None = None,
+        also_taking: list[str] | None = None,
+        include_availability: bool = True,
+        include_drug: bool = True,
+        include_interactions: bool = True,
+        limit: int = 10,
+    ) -> JsonObject:
+        """One sophisticated AI-ready packet (identity + availability + drug + interactions + facts).
+
+        This is the recommended entry point for AI consumers. For zero-config
+        auto-authentication, use ``MediAtlasEngine`` instead of this method.
+        """
+        params: dict[str, Any] = {
+            "q": q,
+            "radius_km": radius_km,
+            "include_availability": include_availability,
+            "include_drug": include_drug,
+            "include_interactions": include_interactions,
+            "limit": limit,
+        }
+        if latitude is not None:
+            params["latitude"] = latitude
+        if longitude is not None:
+            params["longitude"] = longitude
+        if city:
+            params["city"] = city
+        if also_taking:
+            params["also_taking"] = ",".join(also_taking)
+        return self._get("/api/v1/ai/context", params)
 
     def register_webhook(
         self,

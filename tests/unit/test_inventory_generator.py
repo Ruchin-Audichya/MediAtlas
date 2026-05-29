@@ -1,11 +1,8 @@
-import sys
-from pathlib import Path
+from tests.conftest import load_service_module
 
-SERVICE_ROOT = Path(__file__).resolve().parents[2] / "backend" / "services" / "inventory-service"
-if str(SERVICE_ROOT) not in sys.path:
-    sys.path.append(str(SERVICE_ROOT))
-
-from app.simulator.inventory_generator import InventoryGenerator
+InventoryGenerator = load_service_module(
+    "inventory-service", "app.simulator.inventory_generator"
+).InventoryGenerator
 
 
 def test_inventory_generator_creates_realistic_records() -> None:

@@ -54,6 +54,7 @@ def seed_data(pharmacies: int, inventory: int, skip_seed: bool) -> None:
     env["PYTHONPATH"] = str(ROOT / "backend")
     commands = [
         [PYTHON, "scripts/seed_medicines.py"],
+        [PYTHON, "scripts/ingest_drug_knowledge.py", "--write"],
         [PYTHON, "backend/services/pharmacy-service/app/scripts/seed_pharmacies.py", "--count", str(pharmacies)],
         [PYTHON, "backend/services/inventory-service/app/scripts/seed_inventory.py", "--records", str(inventory)],
     ]
@@ -65,9 +66,13 @@ def seed_data(pharmacies: int, inventory: int, skip_seed: bool) -> None:
 def validate_intelligence() -> None:
     env = os.environ.copy()
     env["PYTHONPATH"] = str(ROOT / "backend")
-    command = [PYTHON, "scripts/validate_medicine_intelligence.py"]
-    print(f"[mediatlas] {' '.join(command)}")
-    subprocess.run(command, cwd=ROOT, env=env, check=True)
+    commands = [
+        [PYTHON, "scripts/validate_medicine_intelligence.py"],
+        [PYTHON, "scripts/ingest_drug_knowledge.py"],
+    ]
+    for command in commands:
+        print(f"[mediatlas] {' '.join(command)}")
+        subprocess.run(command, cwd=ROOT, env=env, check=True)
 
 
 def start_services(skip_docker: bool) -> None:
@@ -115,6 +120,24 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
+def provision_tenant(skip_seed: bool) -> None:
+    """Ensure a default tenant + API key exist on first boot.
+
+    Idempotent: when a key already exists this is effectively a no-op. We
+    skip when the operator passed --skip-seed because they're explicitly
+    asking for a hands-off run that keeps existing data untouched.
+    """
+    if skip_seed:
+        return
+    env = os.environ.copy()
+    env["PYTHONPATH"] = str(ROOT / "backend")
+    command = [PYTHON, "scripts/provision_tenant.py"]
+    print(f"[mediatlas] {' '.join(command)}")
+    # Best-effort: a fresh Mongo without our indexes can race on first boot.
+    # We surface the failure but don't break setup.
+    subprocess.run(command, cwd=ROOT, env=env, check=False)
+
+
 def main() -> None:
     args = parse_args()
     ensure_env()
@@ -124,6 +147,7 @@ def main() -> None:
     validate_intelligence()
     start_services(args.skip_docker)
     verify_health(args.skip_health or args.skip_docker)
+    provision_tenant(args.skip_seed)
     print("[mediatlas] setup complete")
 
 
