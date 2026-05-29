@@ -77,42 +77,96 @@ async def get_current_claims(
     request: Request,
     token: Annotated[str, Depends(oauth2_scheme)],
 ) -> dict:
-    """Authenticate the caller, accepting either a user JWT or a service key.
+    """Authenticate the caller, accepting JWT, env service key, or DB API key.
 
-    The same ``Authorization: Bearer <token>`` header carries either form.
-    JWT is tried first (the common path for human users); on failure we fall
-    back to the service-key registry so machine consumers like MediFast can
-    use the same header without any client-side branching.
+    The same ``Authorization: Bearer <token>`` header carries every form. We
+    try them in cheapest-first order:
 
-    On a successful service-key match we stash ``key_fingerprint`` and
-    ``key_name`` on ``request.state`` so the request-context middleware can
-    surface ``X-Key-Fingerprint`` on the response without re-doing the lookup.
+    1. JWT — common path for human users.
+    2. Env-CSV service key (``MEDIATLAS_SERVICE_KEYS``) — bootstrap path that
+       lets the platform run before any tenant exists in the DB.
+    3. DB-backed API key (``api_keys`` collection) — the multi-tenant path.
+
+    On a successful match we stash identity bits on ``request.state`` so
+    middlewares (request context, rate limit, metrics) can read them without
+    re-doing the lookup.
     """
     try:
         claims = decode_token(token, expected_type="access")
         claims["auth_type"] = "jwt"
         return claims
     except HTTPException:
-        # Fall through to service-key verification below.
+        # Fall through to key verification below.
         pass
 
     matched = service_keys.verify(token)
-    if matched is None:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid authentication token",
-        )
+    if matched is not None:
+        request.state.key_fingerprint = matched.fingerprint_hex
+        request.state.key_name = matched.name
+        request.state.tenant_id = f"env:{matched.name}"
+        return {
+            "sub": matched.name,
+            "role": matched.role.value,
+            "type": "service_key",
+            "auth_type": "service_key",
+            "key_name": matched.name,
+            "fingerprint": matched.fingerprint_hex,
+            "tenant_id": f"env:{matched.name}",
+        }
 
-    request.state.key_fingerprint = matched.fingerprint
-    request.state.key_name = matched.name
-    return {
-        "sub": matched.name,
-        "role": matched.role.value,
-        "type": "service_key",
-        "auth_type": "service_key",
-        "key_name": matched.name,
-        "fingerprint": matched.fingerprint,
-    }
+    db_match = await _verify_db_api_key(token)
+    if db_match is not None:
+        request.state.key_fingerprint = db_match["fingerprint_hex"]
+        request.state.key_name = db_match["name"]
+        request.state.tenant_id = db_match["tenant_id"]
+        request.state.api_key_id = db_match["_id"]
+        return {
+            "sub": db_match["tenant_id"],
+            "role": db_match["role"],
+            "type": "api_key",
+            "auth_type": "api_key",
+            "key_name": db_match["name"],
+            "key_id": db_match["_id"],
+            "fingerprint": db_match["fingerprint_hex"],
+            "tenant_id": db_match["tenant_id"],
+        }
+
+    raise HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail="Invalid authentication token",
+    )
+
+
+async def _verify_db_api_key(token: str) -> dict | None:
+    """Look up a presented bearer token in the ``api_keys`` collection.
+
+    Imported lazily so this module stays usable in tests and tooling that
+    don't have Mongo configured. Network errors degrade to ``None`` (not
+    authenticated) rather than 5xx, so a brief Mongo blip cannot become a
+    platform-wide auth outage when the env-CSV path is also configured.
+    """
+    if not token:
+        return None
+    try:
+        from shared.db.mongo import mongo_manager
+        from shared.repositories.tenant_repository import TenantRepository
+        from shared.security.service_keys import fingerprint_of
+    except Exception:  # noqa: BLE001
+        return None
+    try:
+        repo = TenantRepository(mongo_manager.db)
+        doc = await repo.find_key_by_fingerprint(fingerprint_of(token))
+    except Exception:  # noqa: BLE001
+        return None
+    if doc is None or not doc.get("active"):
+        return None
+    # Fire-and-forget last-used touch; failures don't affect auth.
+    try:
+        from shared.db.mongo import mongo_manager  # re-import scoped for clarity
+        await TenantRepository(mongo_manager.db).touch_key(doc["_id"])
+    except Exception:  # noqa: BLE001
+        pass
+    return doc
 
 
 def require_roles(*roles: UserRole):

@@ -102,14 +102,11 @@ async def whoami(claims: dict = Depends(get_current_claims)) -> WhoAmIResponse:
     are. For user-JWT callers ``key_name``/``fingerprint`` are null.
     """
     auth_type = claims.get("auth_type", "jwt")
+    fingerprint_hex = claims.get("fingerprint") if auth_type in {"service_key", "api_key"} else None
     return WhoAmIResponse(
         auth_type=auth_type,
         subject=claims.get("sub", ""),
         role=UserRole(claims["role"]),
-        key_name=claims.get("key_name") if auth_type == "service_key" else None,
-        fingerprint=(
-            f"sha256:{claims['fingerprint']}"
-            if auth_type == "service_key" and claims.get("fingerprint")
-            else None
-        ),
+        key_name=claims.get("key_name") if auth_type in {"service_key", "api_key"} else None,
+        fingerprint=f"sha256:{fingerprint_hex}" if fingerprint_hex else None,
     )

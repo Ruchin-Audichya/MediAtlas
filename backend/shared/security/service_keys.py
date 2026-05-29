@@ -84,12 +84,15 @@ def parse_registry(raw: str) -> dict[str, ServiceKey]:
         name, fingerprint_hex, role_value = (part.strip() for part in parts)
         fingerprint_hex = fingerprint_hex.lower()
         if not name or len(fingerprint_hex) != _FINGERPRINT_HEX_LEN:
-            logger.warning("invalid_service_key_record", extra={"name": name})
+            logger.warning("invalid_service_key_record", extra={"key_name": name})
             continue
         try:
             role = UserRole(role_value)
         except ValueError:
-            logger.warning("unknown_service_key_role", extra={"name": name, "role": role_value})
+            logger.warning(
+                "unknown_service_key_role",
+                extra={"key_name": name, "role_value": role_value},
+            )
             continue
         keys[name] = ServiceKey(name=name, fingerprint_hex=fingerprint_hex, role=role)
     return keys
