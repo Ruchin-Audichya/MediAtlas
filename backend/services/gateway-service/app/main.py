@@ -27,7 +27,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="MediAtlas API Gateway",
-    version="0.1.0",
+    version="1.0.0",
     lifespan=lifespan,
 )
 app.state.limiter = limiter
