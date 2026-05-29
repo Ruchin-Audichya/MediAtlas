@@ -3,8 +3,10 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from slowapi.middleware import SlowAPIMiddleware
 
+from app.api.v1.aliases import router as aliases_router
 from app.api.v1.auth import router as auth_router
 from app.api.v1.routes import router
+from app.api.v1.tenants import router as tenants_router
 from app.api.v1.webhooks import router as webhooks_router
 from shared.core.errors import install_error_handlers, install_request_context
 from shared.core.config import get_settings
@@ -39,3 +41,5 @@ instrument_fastapi(app, service_name="gateway-service")
 app.include_router(router, prefix="/api/v1")
 app.include_router(auth_router, prefix="/api/v1")
 app.include_router(webhooks_router, prefix="/api/v1")
+app.include_router(aliases_router, prefix="/api/v1")
+app.include_router(tenants_router, prefix="/api/v1")

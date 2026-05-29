@@ -15,6 +15,22 @@ def install_health_routes(app: FastAPI, service_name: str) -> None:
             "timestamp": datetime.now(UTC).isoformat(),
         }
 
+    @app.get("/api/health", tags=["health"])
+    async def health_short() -> dict:
+        """Compact health alias matching the integration handshake contract.
+
+        MediFast and other external consumers wire their health probe against
+        ``/api/health`` rather than the bare ``/health`` route. Reports
+        gateway-level readiness only; the dependency-aware check remains at
+        ``/readiness``.
+        """
+        return {
+            "status": "healthy",
+            "version": app.version,
+            "deps": {"gateway": "ok"},
+            "timestamp": datetime.now(UTC).isoformat(),
+        }
+
     @app.get("/status", include_in_schema=False)
     async def status() -> dict:
         return {
