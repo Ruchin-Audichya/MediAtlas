@@ -1,13 +1,49 @@
-.env
-.venv/
+# --- Python ---
 __pycache__/
 *.py[cod]
+*.egg-info/
+*.egg
+build/
+dist/
+.eggs/
+.venv/
+venv/
+
+# --- Test / lint caches ---
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
 
+# --- Environment / secrets ---
+.env
+.env.*
+!.env.example
+
+# Out-of-band integration handover dropbox (e.g. service keys for MediFast).
+# Files here are written for short-lived (~1h) handover and never committed.
+.local/
+
+# --- Frontend ---
 frontend/node_modules/
 frontend/dist/
+frontend/.vite/
 
+# --- Local dev ephemera ---
 load_tests/reports/
 docs/screenshots/
+.vscode/
+.idea/
+
+# --- ML / data artifacts ---
+ml/models/
+*.joblib
+*.pkl
+*.parquet
+*.csv
+
+# --- OS noise ---
+.DS_Store
+Thumbs.db
