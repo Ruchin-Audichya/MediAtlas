@@ -11,11 +11,13 @@ from shared.schemas.auth import (
     UserLoginRequest,
     UserPublic,
     UserRegisterRequest,
+    WhoAmIResponse,
 )
 from shared.security.auth import (
     create_access_token,
     create_refresh_token,
     decode_token,
+    get_current_claims,
     hash_password,
     verify_password,
 )
@@ -88,3 +90,26 @@ async def refresh_token(
     access = create_access_token(user["_id"], role)
     refresh = create_refresh_token(user["_id"], role)
     return TokenResponse(access_token=access, refresh_token=refresh, role=role)
+
+
+@router.get("/whoami", response_model=WhoAmIResponse)
+async def whoami(claims: dict = Depends(get_current_claims)) -> WhoAmIResponse:
+    """Echo the principal bound to the presented credential.
+
+    For service-key callers this returns ``key_name`` and ``fingerprint``
+    (sha256 hex of the plaintext key, ``sha256:`` prefixed) so the consumer
+    can confirm end-to-end that they are using the key MediAtlas thinks they
+    are. For user-JWT callers ``key_name``/``fingerprint`` are null.
+    """
+    auth_type = claims.get("auth_type", "jwt")
+    return WhoAmIResponse(
+        auth_type=auth_type,
+        subject=claims.get("sub", ""),
+        role=UserRole(claims["role"]),
+        key_name=claims.get("key_name") if auth_type == "service_key" else None,
+        fingerprint=(
+            f"sha256:{claims['fingerprint']}"
+            if auth_type == "service_key" and claims.get("fingerprint")
+            else None
+        ),
+    )

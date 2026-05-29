@@ -1,7 +1,7 @@
 from datetime import UTC, datetime, timedelta
 from typing import Annotated
 
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import OAuth2PasswordBearer
 from jose import JWTError, jwt
 from passlib.context import CryptContext
@@ -9,6 +9,7 @@ from passlib.context import CryptContext
 from shared.core.config import get_settings
 from shared.models.enums import UserRole
 from shared.observability.metrics import ACTIVE_USERS
+from shared.security import service_keys
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login")
@@ -72,12 +73,60 @@ def decode_token(token: str, expected_type: str = "access") -> dict:
     return payload
 
 
-async def get_current_claims(token: Annotated[str, Depends(oauth2_scheme)]) -> dict:
-    return decode_token(token, expected_type="access")
+async def get_current_claims(
+    request: Request,
+    token: Annotated[str, Depends(oauth2_scheme)],
+) -> dict:
+    """Authenticate the caller, accepting either a user JWT or a service key.
+
+    The same ``Authorization: Bearer <token>`` header carries either form.
+    JWT is tried first (the common path for human users); on failure we fall
+    back to the service-key registry so machine consumers like MediFast can
+    use the same header without any client-side branching.
+
+    On a successful service-key match we stash ``key_fingerprint`` and
+    ``key_name`` on ``request.state`` so the request-context middleware can
+    surface ``X-Key-Fingerprint`` on the response without re-doing the lookup.
+    """
+    try:
+        claims = decode_token(token, expected_type="access")
+        claims["auth_type"] = "jwt"
+        return claims
+    except HTTPException:
+        # Fall through to service-key verification below.
+        pass
+
+    matched = service_keys.verify(token)
+    if matched is None:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid authentication token",
+        )
+
+    request.state.key_fingerprint = matched.fingerprint
+    request.state.key_name = matched.name
+    return {
+        "sub": matched.name,
+        "role": matched.role.value,
+        "type": "service_key",
+        "auth_type": "service_key",
+        "key_name": matched.name,
+        "fingerprint": matched.fingerprint,
+    }
 
 
 def require_roles(*roles: UserRole):
+    """Dependency that enforces the caller's role is in ``roles``.
+
+    Policy: any endpoint that grants ``UserRole.CONSUMER`` also implicitly
+    grants ``UserRole.SERVICE``. Consumer is the broadest read role, and
+    service principals (machine-to-machine consumers like MediFast) need the
+    same read surface. Privileged-only endpoints that omit Consumer remain
+    closed to services unless they list Service explicitly.
+    """
     allowed = {role.value for role in roles}
+    if UserRole.CONSUMER.value in allowed:
+        allowed.add(UserRole.SERVICE.value)
 
     async def dependency(claims: Annotated[dict, Depends(get_current_claims)]) -> dict:
         if claims.get("role") not in allowed:

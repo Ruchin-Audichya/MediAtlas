@@ -32,3 +32,8 @@ class UserRole(StrEnum):
     ADMIN = "Admin"
     PHARMACY = "Pharmacy"
     CONSUMER = "Consumer"
+    # Service principals are machine-to-machine consumers (e.g. MediFast) that
+    # authenticate via a long-lived service key rather than a user JWT. Kept as
+    # a first-class role so route-level ``require_roles(...)`` declarations
+    # remain explicit about which endpoints are reachable by services.
+    SERVICE = "Service"

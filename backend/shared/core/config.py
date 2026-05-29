@@ -35,7 +35,39 @@ class Settings(BaseSettings):
     pharmacy_seed: int = Field(default=271828, alias="PHARMACY_SEED")
     inventory_seed: int = Field(default=314159, alias="INVENTORY_SEED")
 
+    # MediFast / generic service-key registry.
+    # CSV of ``name:sha256_fingerprint_hex:role`` records. The fingerprint is
+    # ``sha256(plaintext_key)`` hex-encoded; the plaintext key itself is never
+    # stored on this side. Empty by default so the service starts cleanly with
+    # no service consumers configured.
+    mediatlas_service_keys: str = Field(default="", alias="MEDIATLAS_SERVICE_KEYS")
+
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+
+    @property
+    def is_production_like(self) -> bool:
+        return self.app_env.lower() not in {"local", "test", "ci", "dev", "development"}
+
+    def validate_runtime_secrets(self) -> None:
+        """Fail fast when running in a production-like env with weak secrets.
+
+        Local/test environments keep working with the convenient default so the
+        developer experience stays one-command. Anything else must supply a
+        strong ``JWT_SECRET_KEY`` or the service refuses to start, preventing a
+        silently-insecure deploy.
+        """
+        weak_defaults = {
+            "mediatlas-local-development-secret",
+            "replace-with-a-long-random-secret",
+            "",
+        }
+        if self.is_production_like and (
+            self.jwt_secret_key in weak_defaults or len(self.jwt_secret_key) < 32
+        ):
+            raise RuntimeError(
+                "JWT_SECRET_KEY must be set to a strong value (>=32 chars) when "
+                f"APP_ENV is '{self.app_env}'. Refusing to start with a default secret."
+            )
 
 
 @lru_cache(maxsize=1)

@@ -16,10 +16,17 @@ def install_request_context(app: FastAPI, service_name: str) -> None:
         request_id = request.headers.get("X-Request-ID", str(uuid4()))
         start = perf_counter()
         request.state.request_id = request_id
+        request.state.client = request.headers.get("X-Client")
         response = await call_next(request)
         response.headers["X-Request-ID"] = request_id
         response.headers["X-Service-Name"] = service_name
         response.headers["X-Response-Time-ms"] = str(round((perf_counter() - start) * 1000, 2))
+        # When the caller authenticated with a service key, echo the bound key
+        # fingerprint so the consumer can confirm end-to-end which key the
+        # gateway resolved their token to. Set in the auth dependency.
+        fingerprint = getattr(request.state, "key_fingerprint", None)
+        if fingerprint:
+            response.headers["X-Key-Fingerprint"] = f"sha256:{fingerprint}"
         return response
 
 

@@ -32,3 +32,20 @@ class UserPublic(BaseModel):
     role: UserRole
     pharmacy_id: str | None = None
 
+
+
+class WhoAmIResponse(BaseModel):
+    """Identity echo for the credential presented on the request.
+
+    For service-key callers, ``key_name`` and ``fingerprint`` are populated so
+    the consumer can confirm end-to-end which key the gateway resolved their
+    bearer token to. ``fingerprint`` is the canonical ``sha256:<hex>`` form.
+    For user-JWT callers both fields are null.
+    """
+
+    auth_type: str
+    subject: str
+    role: UserRole
+    key_name: str | None = None
+    fingerprint: str | None = None
+    schema_version: int = 1
